@@ -1,11 +1,12 @@
 from uuid import UUID
 
 from fastapi import HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import EntityKind, TaskStatus
 from app.crud import activity_crud, task_crud
-from app.models.task import Task
+from app.models.task import Task, task_dependencies
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 
 
@@ -112,17 +113,21 @@ async def change_status(
     return to_response(task)
 
 
-def _has_cycle(start_id: UUID, target_id: UUID, visited: set[UUID], task: Task) -> bool:
-    """DFS from `task` following .depends_on, checking if `target_id` is reachable."""
-    for dep in task.depends_on:
-        if dep.is_deleted:
-            continue
-        if dep.id == target_id:
+async def _creates_cycle(db: AsyncSession, task_id: UUID, dep_id: UUID) -> bool:
+    """BFS over the dependency edge table: cycle iff task_id is reachable from dep_id."""
+    frontier: set[UUID] = {dep_id}
+    seen: set[UUID] = set()
+    while frontier:
+        result = await db.execute(
+            select(task_dependencies.c.depends_on_id).where(
+                task_dependencies.c.task_id.in_(frontier)
+            )
+        )
+        next_ids = {row[0] for row in result} - seen
+        if task_id in next_ids:
             return True
-        if dep.id not in visited:
-            visited.add(dep.id)
-            if _has_cycle(start_id, target_id, visited, dep):
-                return True
+        seen |= next_ids
+        frontier = next_ids
     return False
 
 
@@ -146,9 +151,8 @@ async def add_dependency(
             detail="Dependency task not found",
         )
 
-    # Cycle detection: walk dep_task's graph; if `id` is reachable, adding this edge creates a cycle
-    visited: set[UUID] = {dep_id}
-    if _has_cycle(dep_id, id, visited, dep_task):
+    # Cycle detection: if `id` is reachable from dep_id, adding this edge creates a cycle
+    if await _creates_cycle(db, id, dep_id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Dependency cycle detected",

@@ -44,4 +44,5 @@ class Task(Base, TimestampMixin, SoftDeleteMixin, WorkspaceScopedMixin):
         primaryjoin="Task.id == task_dependencies.c.task_id",
         secondaryjoin="Task.id == task_dependencies.c.depends_on_id",
         lazy="selectin",
+        join_depth=1,
     )
