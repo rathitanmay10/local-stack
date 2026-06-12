@@ -20,6 +20,7 @@ export function useUploadFile() {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['files'] })
+      void qc.invalidateQueries({ queryKey: ['dashboard'] })
       void qc.invalidateQueries({ queryKey: ['jobs'] })
     },
   })
@@ -31,6 +32,7 @@ export function useDeleteFile() {
     mutationFn: (id: string) => api.delete(`/files/${id}`),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['files'] })
+      void qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }

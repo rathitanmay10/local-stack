@@ -24,6 +24,7 @@ export function useCreateNote() {
       api.post<Note>('/notes/', data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notes'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
@@ -35,6 +36,7 @@ export function useUpdateNote(id: string) {
       api.patch<Note>(`/notes/${id}`, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notes'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       void queryClient.invalidateQueries({ queryKey: ['notes', id] })
     },
   })
@@ -46,6 +48,7 @@ export function useDeleteNote(id: string) {
     mutationFn: () => api.delete(`/notes/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['notes'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       queryClient.removeQueries({ queryKey: ['notes', id] })
     },
   })

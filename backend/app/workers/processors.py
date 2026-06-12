@@ -33,7 +33,11 @@ async def extract_text(session: AsyncSession, job: Job) -> None:
         return
 
     file_result = await session.execute(
-        select(File).where(File.id == file_id, File.workspace_id == job.workspace_id)
+        select(File).where(
+            File.id == file_id,
+            File.workspace_id == job.workspace_id,
+            File.is_deleted.is_(False),
+        )
     )
     file = file_result.scalar_one_or_none()
     if file is None:

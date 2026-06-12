@@ -55,7 +55,10 @@ export function useCreateProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateProjectBody) => api.post<Project>('/projects/', body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: PROJECTS_KEY }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: PROJECTS_KEY })
+      void qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
   })
 }
 
@@ -71,8 +74,9 @@ export function useUpdateProject() {
     mutationFn: ({ id, ...body }: UpdateProjectBody & { id: string }) =>
       api.patch<Project>(`/projects/${id}`, body),
     onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: PROJECTS_KEY })
-      qc.invalidateQueries({ queryKey: projectKey(vars.id) })
+      void qc.invalidateQueries({ queryKey: PROJECTS_KEY })
+      void qc.invalidateQueries({ queryKey: projectKey(vars.id) })
+      void qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
@@ -81,6 +85,9 @@ export function useDeleteProject() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.delete(`/projects/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: PROJECTS_KEY }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: PROJECTS_KEY })
+      void qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
   })
 }
