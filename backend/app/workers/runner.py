@@ -7,6 +7,7 @@ asyncio.to_thread themselves.
 """
 
 import asyncio
+import contextlib
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -77,7 +78,5 @@ async def job_loop(stop_event: asyncio.Event) -> None:
             logger.exception("Job loop iteration failed")
             worked = False
         if not worked:
-            try:
+            with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(stop_event.wait(), timeout=interval)
-            except TimeoutError:
-                pass

@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     INBOX = "inbox"
     PLANNED = "planned"
     DOING = "doing"
@@ -9,21 +9,21 @@ class TaskStatus(str, Enum):
     DONE = "done"
 
 
-class TaskPriority(str, Enum):
+class TaskPriority(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     URGENT = "urgent"
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     DONE = "done"
     FAILED = "failed"
 
 
-class EntityKind(str, Enum):
+class EntityKind(StrEnum):
     NOTE = "note"
     FILE = "file"
     TASK = "task"
