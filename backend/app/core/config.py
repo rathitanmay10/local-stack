@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +12,11 @@ class Settings(BaseSettings):
     storage_root: Path = Path.home() / "LocalStack"
     cors_origins: list[str] = ["http://localhost:5173"]
     job_poll_interval_seconds: float = 2.0
+
+    @field_validator("storage_root")
+    @classmethod
+    def expand_storage_root(cls, v: Path) -> Path:
+        return v.expanduser().resolve()
 
 
 @lru_cache
