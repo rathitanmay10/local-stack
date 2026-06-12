@@ -16,7 +16,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-from app.core.config import get_settings
+from app.core.config import get_settings  # noqa: E402
 from app.models import Base  # noqa: E402 — imports all models for autogenerate
 
 config.set_main_option("sqlalchemy.url", get_settings().database_url)

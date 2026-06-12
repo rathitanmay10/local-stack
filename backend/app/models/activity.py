@@ -16,8 +16,6 @@ class Activity(Base, TimestampMixin, WorkspaceScopedMixin):
     __tablename__ = "activities"
 
     entity_kind: Mapped[EntityKind] = mapped_column(String(20), nullable=False)
-    entity_id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), nullable=False, index=True
-    )
+    entity_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     detail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)

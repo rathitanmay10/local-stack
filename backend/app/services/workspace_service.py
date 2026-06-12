@@ -53,9 +53,7 @@ async def create_workspace(
     return workspace
 
 
-async def update_workspace(
-    db: AsyncSession, id: UUID, payload: WorkspaceUpdate
-) -> Workspace:
+async def update_workspace(db: AsyncSession, id: UUID, payload: WorkspaceUpdate) -> Workspace:
     workspace = await workspace_crud.get_one(db, id)
     if not workspace:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Workspace not found")

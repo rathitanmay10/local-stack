@@ -30,9 +30,7 @@ def to_response(task: Task) -> TaskResponse:
     )
 
 
-async def create_task(
-    db: AsyncSession, payload: TaskCreate, workspace_id: UUID
-) -> TaskResponse:
+async def create_task(db: AsyncSession, payload: TaskCreate, workspace_id: UUID) -> TaskResponse:
     task = await task_crud.create(db, payload, workspace_id)
     await activity_crud.log(
         db,
@@ -89,9 +87,7 @@ async def change_status(
     _blocking_statuses = {TaskStatus.DOING, TaskStatus.REVIEW, TaskStatus.DONE}
     if new_status in _blocking_statuses:
         incomplete_deps = [
-            dep
-            for dep in task.depends_on
-            if dep.status != TaskStatus.DONE and not dep.is_deleted
+            dep for dep in task.depends_on if dep.status != TaskStatus.DONE and not dep.is_deleted
         ]
         if incomplete_deps:
             raise HTTPException(

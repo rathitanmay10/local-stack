@@ -45,7 +45,5 @@ async def get_many(
 
 
 async def get_one(db: AsyncSession, id: UUID, workspace_id: UUID) -> Job | None:
-    result = await db.execute(
-        select(Job).where(Job.id == id, Job.workspace_id == workspace_id)
-    )
+    result = await db.execute(select(Job).where(Job.id == id, Job.workspace_id == workspace_id))
     return result.scalar_one_or_none()

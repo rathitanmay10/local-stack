@@ -28,9 +28,7 @@ async def log(
     return entry
 
 
-async def list_recent(
-    db: AsyncSession, workspace_id: UUID, limit: int = 20
-) -> list[Activity]:
+async def list_recent(db: AsyncSession, workspace_id: UUID, limit: int = 20) -> list[Activity]:
     result = await db.execute(
         select(Activity)
         .where(Activity.workspace_id == workspace_id)

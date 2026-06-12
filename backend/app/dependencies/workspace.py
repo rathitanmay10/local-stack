@@ -16,9 +16,7 @@ async def get_active_workspace(
     if x_workspace_id is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No workspace selected")
     result = await db.execute(
-        select(Workspace).where(
-            Workspace.id == x_workspace_id, Workspace.is_deleted.is_(False)
-        )
+        select(Workspace).where(Workspace.id == x_workspace_id, Workspace.is_deleted.is_(False))
     )
     workspace = result.scalar_one_or_none()
     if not workspace:

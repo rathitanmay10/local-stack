@@ -22,9 +22,7 @@ async def get_by_name(db: AsyncSession, name: str) -> Workspace | None:
 
 
 async def get_many(db: AsyncSession) -> list[Workspace]:
-    result = await db.execute(
-        select(Workspace).where(Workspace.is_deleted.is_(False))
-    )
+    result = await db.execute(select(Workspace).where(Workspace.is_deleted.is_(False)))
     return list(result.scalars().all())
 
 
@@ -40,9 +38,7 @@ async def create(db: AsyncSession, payload: WorkspaceCreate, storage_path: str) 
     return obj
 
 
-async def update_partial(
-    db: AsyncSession, id: UUID, payload: WorkspaceUpdate
-) -> Workspace | None:
+async def update_partial(db: AsyncSession, id: UUID, payload: WorkspaceUpdate) -> Workspace | None:
     data = payload.model_dump(exclude_unset=True)
     if data:
         await db.execute(

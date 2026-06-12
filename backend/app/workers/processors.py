@@ -40,9 +40,7 @@ async def extract_text(session: AsyncSession, job: Job) -> None:
         logger.info("extract_text: file %s not found, skipping job %s", file_id, job.id)
         return
 
-    ws_result = await session.execute(
-        select(Workspace).where(Workspace.id == file.workspace_id)
-    )
+    ws_result = await session.execute(select(Workspace).where(Workspace.id == file.workspace_id))
     workspace = ws_result.scalar_one_or_none()
     if workspace is None:
         logger.warning(
