@@ -1,73 +1,39 @@
-# React + TypeScript + Vite
+# LocalStack Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + TypeScript + Vite SPA. TanStack Router (code-based routes) + TanStack Query, Tailwind v4.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev      # http://localhost:5173, proxies /api → http://localhost:8000
+pnpm build    # typecheck (tsc -b) + production build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Backend must be running on port 8000 (see ../backend/README.md).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Structure
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+src/
+├── app/                 # router assembly, root layout, root route
+│   ├── root-route.ts    # exports rootRoute — features attach to this
+│   ├── root-layout.tsx  # sidebar nav + workspace switcher + <Outlet/>
+│   └── router.tsx       # imports every feature's routes, builds route tree
+├── features/            # one folder per feature, self-contained
+│   └── <feature>/
+│       ├── api.ts       # TanStack Query hooks for this feature
+│       ├── components/  # feature components
+│       └── routes.tsx   # exports `<feature>Routes: Route[]`
+└── shared/
+    ├── api/             # client.ts (fetch wrapper + X-Workspace-Id), types.ts
+    ├── ui/              # button, input, card, modal, spinner
+    └── lib/             # cn(), date formatters
+```
+
+## Rules
+
+- Features never import from other features — only from `@/shared/*` and `@/app/root-route`.
+- The active workspace id is injected into every request by `shared/api/client.ts`; switching workspaces invalidates all queries.
+- Theme tokens (Tailwind v4 `@theme` in `index.css`): `surface`, `surface-muted`, `ink`, `ink-muted`, `accent`, `accent-soft`, `line`.
+- TS strict + `verbatimModuleSyntax` + `erasableSyntaxOnly`: use `import type`, no enums, no constructor parameter properties.
